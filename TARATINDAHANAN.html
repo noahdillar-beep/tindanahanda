@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TARATIIINDAHAN — Smart Storefront & Admin System</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --brand: #b4232f;
+    --brand-dark: #861b27;
+    --brand-soft: #fff1f2;
+    --brand-accent: #f59e0b;
+    --gold: #d97706;
+    --gold-bg: #fffbeb;
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+    --navy: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: radial-gradient(circle at 8% 0%, #ffe8e8 0, transparent 25%), radial-gradient(circle at 95% 15%, #fff4df 0, transparent 22%), linear-gradient(180deg,#fbfcfe,#f1f4f8); color: var(--ink); line-height: 1.55; }
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(180,35,47,.22);outline-offset:2px}
+  .brand-title{letter-spacing:-.7px}
+  .brand-title:before{content:"🛍️";margin-right:8px}
+  .brand-tag{letter-spacing:.2px}
+  .hero{background:linear-gradient(118deg,#a51d2d 0%,#c13a40 52%,#24364b 100%);position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(255,255,255,.15);border-radius:50%;right:7%;top:-125px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)}
+  .hero>div{position:relative;z-index:1}
+  .section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:4px 0 13px}
+  .section-heading h3{font-size:1.08rem}
+  .section-heading p{font-size:.78rem;color:var(--muted)}
+  .empty-orders{padding:18px;text-align:center;color:var(--muted);background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;font-size:.86rem}
+  .my-order-card{border:1px solid var(--border);background:#fff;border-radius:12px;padding:13px;margin-bottom:10px}
+  .my-order-top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+  .my-order-ref{font-size:.78rem;font-weight:800;color:#334155}
+  .order-status-chip{display:inline-flex;padding:4px 9px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:.7rem;font-weight:800}
+  .my-order-meta{font-size:.78rem;color:#64748b;margin-top:6px;line-height:1.5}
+  .my-order-progress{height:6px;background:#e2e8f0;border-radius:20px;margin-top:10px;overflow:hidden}
+  .my-order-progress span{display:block;height:100%;background:#2563eb;border-radius:20px}
+  .my-order-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:.84rem}
+  .mini-action{border:1px solid #dbe1e8;background:#fff;border-radius:8px;padding:6px 10px;font-size:.75rem;font-weight:700}
+  .trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}
+  .trust-item{background:rgba(255,255,255,.85);border:1px solid #e8edf3;border-radius:12px;padding:11px 12px;font-size:.78rem;color:#475569}
+  .trust-item strong{display:block;color:#1f2937;font-size:.84rem;margin-bottom:2px}
+  @media(max-width:620px){.trust-strip{grid-template-columns:1fr}.hero h2{font-size:1.3rem}.hero{padding:20px}}
+
+  .gate-card { border:1px solid rgba(255,255,255,.6); border-radius:22px; }
+  .gate-logo { letter-spacing:-1px; }
+  .mode-switch { grid-template-columns:repeat(3,1fr); }
+  .topbar { background:rgba(15,23,42,.96); backdrop-filter:blur(12px); }
+  .hero { border-radius:22px; box-shadow:0 18px 40px rgba(127,29,29,.16); }
+  .sub-card,.tracker-card,.prod-card,#admin-panel { border-radius:18px; }
+  .prod-visual { height:142px; font-size:2.5rem; letter-spacing:0; text-transform:none; }
+  .prod-visual .prod-icon { filter:drop-shadow(0 8px 8px rgba(15,23,42,.14)); }
+  .prod-visual .prod-code { position:absolute; bottom:10px; right:12px; font-size:.65rem; opacity:.65; letter-spacing:1px; }
+  .prod-body { min-height:150px; }
+  .tracker-card { box-shadow:0 12px 32px rgba(15,23,42,.07); }
+  /* My Orders must scroll naturally; only the shopping cart stays sticky. */
+  #my-orders-panel { position:relative; top:auto; z-index:0; align-self:stretch; }
+  #my-orders-panel .my-order-card { position:relative; z-index:0; isolation:isolate; }
+  #my-orders-panel .order-status-chip { position:static; flex:0 0 auto; white-space:normal; text-align:center; }
+  @media(max-width:620px){ #my-orders-panel .my-order-top { align-items:flex-start; flex-wrap:wrap; } #my-orders-panel .order-status-chip { margin-left:auto; } }
+  .primary-btn,.btn-checkout,.add-cart-btn { border-radius:10px; }
+  .route-box { margin:12px 0; padding:12px; border:1px solid #dbeafe; border-radius:12px; background:#eff6ff; font-size:.84rem; }
+  .route-line { height:6px; border-radius:10px; background:linear-gradient(90deg,#16a34a 0 35%,#2563eb 35% 72%,#cbd5e1 72%); margin:9px 0; }
+  .status-select { padding:6px 8px; border:1px solid #cbd5e1; border-radius:7px; background:white; }
+  .auth-note { color:#64748b;font-size:.78rem;margin-top:10px;line-height:1.45; }
+  @media(max-width:520px){.mode-switch{grid-template-columns:1fr}.gate-card{padding:24px}.topbar{padding:12px 15px}.wrap{padding:0 12px}}
+  button { cursor: pointer; font-family: inherit; }
+
+  /* Login Gate */
+  #login-gate {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #111827 0%, #7f1d1d 100%);
+    padding: 20px;
+  }
+  .gate-card {
+    background: var(--surface);
+    width: 100%;
+    max-width: 420px;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45);
+  }
+  .gate-logo { font-size: 1.65rem; font-weight: 800; color: var(--brand); letter-spacing: -0.5px; }
+  .gate-sub { font-size: 0.88rem; color: var(--muted); margin-top: 4px; margin-bottom: 22px; }
+  .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); padding: 4px; border-radius: 10px; margin-bottom: 18px; }
+  .mode-btn { border: none; padding: 9px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; background: transparent; color: var(--muted); transition: 0.2s; }
+  .mode-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #374151; }
+  .field input, .field select { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.92rem; }
+  .field input:focus { outline: none; border-color: var(--brand); }
+  .primary-btn { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 700; font-size: 0.95rem; transition: 0.2s; }
+  .primary-btn:hover { background: var(--brand-dark); }
+  .hint-box { margin-top: 14px; padding: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; font-size: 0.78rem; color: #475569; text-align: center; }
+
+  /* App Shell */
+  #app-shell { display: none; padding-bottom: 60px; }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  .brand-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.3px; }
+  .brand-tag { font-size: 0.75rem; color: #94a3b8; }
+  .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill { padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: rgba(255,255,255,0.12); }
+  .btn-sm { padding: 7px 13px; border-radius: 8px; border: none; font-size: 0.82rem; font-weight: 700; background: #fff; color: var(--navy); }
+  .btn-admin-toggle { background: #f59e0b; color: #111827; }
+
+  .wrap { max-width: 1280px; margin: 22px auto; padding: 0 18px; }
+
+  /* Welcome Hero */
+  .hero {
+    background: linear-gradient(120deg, var(--brand) 0%, #991b1b 60%, #1e293b 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .hero h2 { font-size: 1.6rem; font-weight: 800; }
+  .hero p { font-size: 0.9rem; color: #fee2e2; margin-top: 4px; }
+
+  /* Subscription Banner */
+  .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .sub-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    transition: 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sub-card.active-basic { border-color: var(--navy); background: #f8fafc; }
+  .sub-card.active-premium { border-color: var(--gold); background: var(--gold-bg); }
+  .sub-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .badge { font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; }
+  .b-basic { background: var(--navy); color: #fff; }
+  .b-vip { background: var(--gold); color: #fff; }
+  .sub-list { list-style: none; font-size: 0.84rem; color: #4b5563; margin-bottom: 12px; }
+  .sub-list li { margin-bottom: 4px; }
+  .sub-action { padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.84rem; width: 100%; }
+
+  /* Admin Panel */
+  #admin-panel {
+    display: none;
+    background: var(--surface);
+    border: 2px solid #f59e0b;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+  }
+  .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+  .atab { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-weight: 700; font-size: 0.82rem; }
+  .atab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .admin-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width:720px; }
+  #atab-orders,#atab-menu,#atab-visitors{overflow-x:auto}
+  .admin-tabs{position:sticky;top:0;background:#fff;z-index:2}
+  .admin-table th, .admin-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  .admin-table th { background: #f8fafc; font-weight: 700; }
+
+  /* Main Store Layout */
+  .store-layout { display: grid; grid-template-columns: 2.1fr 1.1fr; gap: 24px; align-items: start; }
+  @media (max-width: 920px) { .store-layout, .sub-grid { grid-template-columns: 1fr; } }
+
+  /* Category Navigation */
+  .cat-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cat-btn {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #374151;
+    transition: 0.15s;
+  }
+  .cat-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .search-row { margin-bottom: 16px; }
+  .search-row input { width: 100%; padding: 11px 14px; border: 1px solid #d1d5db; border-radius: 10px; background: var(--surface); font-size: 0.92rem; }
+
+  /* Product Cards with Custom Vector Badges */
+  .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px; }
+  .prod-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+  }
+  .prod-card:hover { transform: translateY(-3px); box-shadow: 0 12px 20px -8px rgba(0,0,0,0.12); }
+  .prod-visual {
+    height: 118px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .vis-grocerys { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; }
+  .vis-meat { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; }
+  .vis-gadgets { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: #1e40af; }
+  .vis-delivery { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; }
+  .vis-essentials { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); color: #6b21a8; }
+  .draft-tag { position: absolute; top: 8px; right: 8px; background: #111827; color: #fbbf24; font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+  .prod-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .prod-cat { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .prod-title { font-size: 0.98rem; font-weight: 700; margin: 3px 0 8px; color: var(--ink); }
+  .price-wrap { margin-bottom: 12px; }
+  .p-reg { font-size: 1.1rem; font-weight: 800; color: var(--ink); }
+  .p-old { text-decoration: line-through; color: var(--muted); font-size: 0.84rem; margin-right: 6px; }
+  .p-vip { font-size: 1.12rem; font-weight: 800; color: var(--emerald); }
+  .add-cart-btn { width: 100%; padding: 9px; border: none; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 700; font-size: 0.85rem; }
+  .add-cart-btn:hover { background: var(--brand); }
+
+  /* Cart & Expense Tracker */
+  .tracker-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: sticky;
+    top: 78px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  }
+  .tracker-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+  .cart-items { max-height: 280px; overflow-y: auto; margin-bottom: 14px; }
+  .c-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
+  .qty-box { display: flex; align-items: center; gap: 6px; }
+  .qty-box button { width: 25px; height: 25px; border: 1px solid #d1d5db; background: var(--bg); border-radius: 6px; font-weight: 700; }
+  .totals-box { background: #f8fafc; padding: 14px; border-radius: 10px; font-size: 0.88rem; }
+  .t-line { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .t-grand { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; border-top: 1px solid #cbd5e1; padding-top: 8px; margin-top: 8px; }
+  .cb-banner { margin-top: 10px; background: var(--emerald-bg); color: #065f46; padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; text-align: center; }
+  .checkout-bar { display: flex; gap: 8px; margin-top: 14px; }
+  .btn-clear { padding: 11px 14px; border: none; border-radius: 8px; background: #fee2e2; color: var(--brand); font-weight: 700; }
+  .btn-checkout { flex: 1; padding: 11px; border: none; border-radius: 8px; background: var(--emerald); color: #fff; font-weight: 700; font-size: 0.92rem; }
+  .btn-checkout:disabled, .btn-clear:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+
+  /* Modals */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-card { background: var(--surface); width: 100%; max-width: 420px; border-radius: 16px; padding: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); }
+  .virtual-card {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    font-family: monospace;
+  }
+  .receipt-box {
+    background: #fff;
+    width: 100%;
+    max-width: 390px;
+    padding: 24px 20px;
+    font-family: "Courier New", Courier, monospace;
+    border-radius: 6px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  }
+  .r-head { text-align: center; border-bottom: 2px dashed #111827; padding-bottom: 10px; margin-bottom: 12px; }
+  .r-body { border-bottom: 2px dashed #111827; padding-bottom: 10px; margin-bottom: 10px; font-size: 0.84rem; }
+  .r-line { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .r-footer { text-align: center; margin-top: 14px; font-size: 0.76rem; color: #374151; }
+  .r-notice { margin-top: 8px; padding: 8px; background: #f3f4f6; border: 1px solid #d1d5db; font-size: 0.72rem; line-height: 1.35; }
+  .r-btns { display: flex; gap: 8px; margin-top: 14px; }
+  .r-btns button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-family: sans-serif; font-weight: 700; font-size: 0.82rem; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--navy);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    display: none;
+    z-index: 2000;
+  }
+
+  .partner-logo-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+  .partner-logo{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:9px;background:#fff;border:1px solid #e5e7eb;font-size:.78rem;font-weight:900;letter-spacing:-.3px}
+  .panda-logo{color:#d81b70}.grab-logo{color:#008b45}.joy-logo{color:#253b8f}.lala-logo{color:#f15a24}
+  .product-art{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;width:100%;height:100%;min-height:132px;border-radius:12px;background:linear-gradient(145deg,#f8fafc,#e2e8f0);padding:12px}
+  .brand-wordmark{font-size:1.02rem;font-weight:950;letter-spacing:-.7px;color:#334155;text-align:center}
+  .official-brand-logo{display:block;max-width:86%;width:180px;height:42px;object-fit:contain;margin:0 auto}
+  .product-art .prod-icon{font-size:3rem;line-height:1.1}
+  .brand-infinix{background:linear-gradient(145deg,#e9f8ff,#dbeafe)}.brand-infinix .brand-wordmark{color:#0f172a;letter-spacing:1px}
+  .brand-samsung{background:linear-gradient(145deg,#eff6ff,#dbeafe)}.brand-samsung .brand-wordmark{color:#1428a0;letter-spacing:1px}
+  .brand-apple{background:linear-gradient(145deg,#f8fafc,#e5e7eb)}.brand-apple .brand-wordmark{color:#111827}
+  .brand-foodpanda{background:#fff0f7}.brand-foodpanda .brand-wordmark{color:#d81b70}
+  .brand-grab{background:#e9f8ef}.brand-grab .brand-wordmark{color:#008b45}
+  .brand-joyride{background:#eef2ff}.brand-joyride .brand-wordmark{color:#263b8f}
+  .brand-lalamove{background:#fff3e8}.brand-lalamove .brand-wordmark{color:#e65b20}
+  .brand-dove{background:#f0f6ff}.brand-dove .brand-wordmark{color:#183b73}
+  .brand-surf{background:#eff6ff}.brand-surf .brand-wordmark{color:#1d4ed8}
+  .brand-colgate{background:#fff1f2}.brand-colgate .brand-wordmark{color:#dc2626}
+  .brand-safeguard{background:#eff6ff}.brand-safeguard .brand-wordmark{color:#1d4ed8}
+  .brand-downy{background:#f5f3ff}.brand-downy .brand-wordmark{color:#6d28d9}
+  .brand-hs{background:#eff6ff}.brand-hs .brand-wordmark{color:#1e40af}
+  .brand-generic{background:linear-gradient(145deg,#f8fafc,#e2e8f0)}
+  .order-progress{border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:12px;margin:0 0 12px;font-family:Arial,sans-serif}
+  .order-progress strong{display:block;color:#1d4ed8;font-size:.9rem;margin-bottom:4px}
+  .order-progress p{font-size:.78rem;color:#334155;margin-bottom:8px}
+  .progress-track{height:7px;background:#dbeafe;border-radius:20px;overflow:hidden}
+  .progress-fill{height:100%;width:25%;background:#2563eb;border-radius:20px;transition:width .4s}
+  .status-caption{font-size:.72rem;color:#475569;margin-top:7px}
+  @media print{body *{visibility:hidden!important}#receipt-modal,#receipt-modal *{visibility:visible!important}#receipt-modal{display:block!important;position:absolute;inset:0;background:#fff;padding:0}.receipt-box{box-shadow:none;max-width:100%;border-radius:0}.r-btns{display:none!important}}
+
+
+  .checkout-options-card{width:min(560px,94vw);max-height:88vh;overflow:auto}
+  @media(max-width:520px){.checkout-options-card{padding:17px}.my-order-top{flex-direction:column}.my-order-bottom{align-items:flex-start;flex-direction:column}.prod-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prod-card .prod-visual{height:126px}.prod-body{padding:11px}.prod-title{font-size:.85rem}}
+  @media(max-width:360px){.prod-grid{grid-template-columns:1fr}}
+  .checkout-estimate{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:11px;margin:10px 0;font-size:.85rem;line-height:1.55}
+  .pickup-note{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:9px;padding:13px;font-size:.85rem;line-height:1.5}
+  .payment-account-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:12px;margin-top:10px}
+  .payment-account-box .field{margin-bottom:9px}
+  .payment-account-box .field:last-child{margin-bottom:0}
+  .product-action-row{display:flex;gap:7px;margin-top:8px}
+  .product-action-row button{flex:1}
+  .quick-product-visual{font-size:3.2rem;text-align:center;padding:22px;background:#f1f5f9;border-radius:14px;margin-bottom:12px}
+  .quick-product-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+  .quick-product-meta div{background:#f8fafc;border-radius:9px;padding:9px;font-size:.82rem}
+  .checkout-summary-mini{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:14px}
+  .checkout-summary-mini>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:.85rem}
+  .checkout-summary-mini .checkout-grand{border-top:1px solid #cbd5e1;margin-top:6px;padding-top:10px;font-size:.98rem;font-weight:800}
+
+
+  /* Landing page and richer storefront */
+  #store-landing{max-width:1280px;margin:28px auto 42px;padding:0 22px}
+  .landing-topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .landing-eyebrow,.landing-kicker{font-size:.72rem;font-weight:900;letter-spacing:1.6px;color:#a12634}
+  .landing-live{font-size:.76rem;color:#475569;font-weight:700;display:flex;align-items:center;gap:7px}
+  .landing-live i{width:8px;height:8px;background:#16a34a;border-radius:50%;display:inline-block;box-shadow:0 0 0 4px #dcfce7}
+  .landing-main{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;background:linear-gradient(115deg,#fff 0%,#fff8f3 55%,#f2f5fb 100%);border:1px solid #e8eaf0;border-radius:26px;padding:clamp(24px,5vw,58px);box-shadow:0 20px 55px rgba(30,41,59,.08);overflow:hidden}
+  .landing-copy h1{font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.03;letter-spacing:-2.5px;color:#172033;margin:15px 0}
+  .landing-copy h1 em{font-style:normal;color:#b4232f}
+  .landing-description{max-width:510px;color:#647084;font-size:1rem;line-height:1.8}
+  .landing-actions{display:flex;flex-wrap:wrap;gap:10px;margin:25px 0 20px}
+  .landing-primary,.landing-secondary{border:0;border-radius:12px;padding:13px 18px;font-weight:800}
+  .landing-primary{background:#b4232f;color:#fff;box-shadow:0 8px 18px rgba(180,35,47,.2)}
+  .landing-primary span{font-size:1.1rem;margin-left:14px}
+  .landing-secondary{background:#fff;color:#263449;border:1px solid #dbe1e8}
+  .landing-assurance{display:flex;flex-wrap:wrap;gap:15px;color:#647084;font-size:.76rem;font-weight:650}
+  .landing-showcase{min-height:330px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;transform:rotate(1deg)}
+  .showcase-card{border-radius:20px;padding:20px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 30px rgba(30,41,59,.1)}
+  .showcase-main{grid-row:span 2;background:linear-gradient(145deg,#fce7c8,#f6bd7b);color:#663b1e}
+  .showcase-tech{background:linear-gradient(145deg,#dce7ff,#b9cafa);color:#243c70}
+  .showcase-home{background:linear-gradient(145deg,#d8f3e7,#a8dec7);color:#17543d}
+  .showcase-label{font-size:.65rem;font-weight:900;letter-spacing:1.2px;opacity:.75}
+  .showcase-card strong{font-size:clamp(1.05rem,2vw,1.6rem);line-height:1.1;letter-spacing:-.7px}
+  .showcase-emoji{font-size:3rem;align-self:flex-end;filter:drop-shadow(0 8px 8px rgba(0,0,0,.1))}
+  .landing-category-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:34px 2px 14px}
+  .landing-category-heading h2{font-size:1.4rem;color:#1e293b;margin-top:4px}
+  .landing-category-heading>span{font-size:.78rem;color:#64748b}
+  .landing-categories{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .landing-categories button{border:1px solid #e4e8ef;background:#fff;border-radius:16px;text-align:left;padding:16px;display:flex;flex-direction:column;gap:5px;transition:.18s;box-shadow:0 5px 15px rgba(30,41,59,.035)}
+  .landing-categories button:hover{transform:translateY(-3px);border-color:#e5a4aa;box-shadow:0 12px 25px rgba(30,41,59,.08)}
+  .landing-categories button>span{font-size:1.8rem;margin-bottom:5px}
+  .landing-categories b{font-size:.9rem;color:#263449}
+  .landing-categories small{font-size:.75rem;color:#7b8493}
+  .landing-footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e6eaf0;margin-top:28px;padding-top:14px;color:#8992a1;font-size:.7rem;letter-spacing:.3px}
+  .promo-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:24px}
+  .promo-card{border-radius:17px;padding:18px 19px;min-height:142px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 22px rgba(15,23,42,.06);border:1px solid rgba(255,255,255,.8)}
+  .promo-card small{font-size:.67rem;font-weight:900;letter-spacing:1.3px;opacity:.78}
+  .promo-card strong{font-size:1.08rem;line-height:1.25;max-width:290px}
+  .promo-card span{font-size:.78rem;line-height:1.45;opacity:.85}
+  .promo-welcome{background:linear-gradient(120deg,#fff1e6,#ffe0c2);color:#7c3415}.promo-delivery{background:linear-gradient(120deg,#e7f7ee,#c8eed8);color:#14532d}.promo-gadgets{background:linear-gradient(120deg,#e8edff,#d3dcff);color:#263b80}
+  .partner-section{margin-top:28px;padding:20px;background:#fff;border:1px solid #e8eaf0;border-radius:18px}
+  .partner-section h3{margin:0 0 5px;color:#1e293b;font-size:1.05rem}.partner-section p{margin:0;color:#64748b;font-size:.8rem;line-height:1.5}
+  .partner-section .partner-logo-row{margin:14px 0 0;gap:9px}.partner-section .partner-logo{padding:9px 13px;font-size:.83rem}
+  .joygo-logo{color:#0f766e;background:#ecfdf5}
+  @media(max-width:700px){.promo-strip{grid-template-columns:1fr}.promo-card{min-height:120px}}
+  .catalog-tools{display:grid;grid-template-columns:1fr 170px auto;gap:9px;align-items:start;margin-bottom:12px}
+  .catalog-tools .search-row{margin-bottom:0}
+  .catalog-tools select{height:43px;border:1px solid #d1d5db;border-radius:10px;background:#fff;padding:0 10px;color:#334155}
+  .catalog-tools .cat-btn{height:43px;white-space:nowrap}
+  .save-product{position:absolute;z-index:3;top:9px;left:9px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.92);border-radius:999px;width:32px;height:32px;font-size:1.05rem;color:#a12634;box-shadow:0 3px 9px rgba(15,23,42,.1)}
+  .save-product.saved{background:#fff1f2;color:#be123c}
+  .prod-card{isolation:isolate}
+  @media(max-width:820px){.landing-main{grid-template-columns:1fr}.landing-showcase{min-height:260px}.landing-categories{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){#store-landing{padding:0 13px;margin-top:15px}.landing-main{padding:22px;border-radius:19px}.landing-copy h1{letter-spacing:-1.4px}.landing-showcase{min-height:230px}.showcase-card{padding:14px}.landing-assurance{gap:8px}.landing-category-heading>span{display:none}.landing-categories{gap:8px}.landing-categories button{padding:13px}.landing-footer{flex-direction:column}.catalog-tools{grid-template-columns:1fr 1fr}.catalog-tools .search-row{grid-column:1/-1}.catalog-tools select{width:100%}}
+
+
+  .store-tools-pro{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0;padding:12px;background:#fff;border:1px solid var(--border);border-radius:14px}
+  .store-tools-pro button{border:1px solid #dbe3ec;background:#f8fafc;border-radius:9px;padding:9px 12px;font-weight:750;cursor:pointer}
+  .store-tools-pro button.active{background:#0f766e;color:#fff;border-color:#0f766e}
+  .product-trust-note{font-size:.75rem;color:#64748b;margin-top:7px;line-height:1.4}
+  .prelaunch-alert{margin:14px 0;padding:13px 15px;border:1px solid #f2cf85;background:#fffbeb;border-radius:12px;color:#854d0e;font-size:.84rem;line-height:1.5}
+
+</style>
+</head>
+<body>
+
+<div id="toast">Notification</div>
+
+<!-- LOGIN GATE -->
+<div id="login-gate">
+  <div class="gate-card">
+    <div class="gate-logo">TARATIIINDAHAN</div>
+    <div class="gate-sub">Smart Expense Tracker, Multi-Store Catalog & Digital E-Receipt</div>
+
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="btn-mode-login" onclick="switchLoginMode('login')">Sign In</button>
+      <button type="button" class="mode-btn" id="btn-mode-register" onclick="switchLoginMode('register')">Sign Up</button>
+      <button type="button" class="mode-btn" id="btn-mode-admin" onclick="switchLoginMode('admin')">Admin Portal</button>
+    </div>
+
+    <form id="form-user" onsubmit="loginAsCustomer(event)">
+      <div class="field"><label>Username</label><input type="text" id="cust-username" required autocomplete="username" placeholder="Your username"></div>
+      <div class="field"><label>Password</label><input type="password" id="cust-password" required autocomplete="current-password" placeholder="Your password"></div>
+      <button type="submit" class="primary-btn">Sign In to Store</button>
+      <p class="auth-note">New here? Choose Sign Up to create your customer account.</p>
+    </form>
+
+    <form id="form-register" style="display:none;" onsubmit="registerCustomer(event)">
+      <div class="field"><label>Full name</label><input type="text" id="reg-name" required maxlength="70" placeholder="Your name"></div>
+      <div class="field"><label>Username</label><input type="text" id="reg-username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]+" placeholder="At least 3 characters"></div>
+      <div class="field"><label>Password</label><input type="password" id="reg-password" required minlength="6" placeholder="At least 6 characters"></div>
+      <div class="field"><label>Confirm password</label><input type="password" id="reg-confirm" required minlength="6" placeholder="Repeat password"></div>
+      <button type="submit" class="primary-btn">Create Free Account</button>
+      <p class="auth-note">Account creation currently uses this browser only. Connect a secure backend before accepting real customers.</p>
+    </form>
+
+    <form id="form-admin" style="display:none;" onsubmit="loginAsAdmin(event)">
+      <div class="field"><label>Admin Username</label><input type="text" id="adm-user" required autocomplete="username" placeholder="Admin username"></div>
+      <div class="field"><label>Admin Password</label><input type="password" id="adm-pass" required autocomplete="current-password" placeholder="Admin password"></div>
+      <button type="submit" class="primary-btn" style="background:#1e293b;">Open Admin Portal</button>
+      <div class="hint-box">Pre-launch administrator access is not secure. Replace this local login with server-side authentication before publishing.</div>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="app-shell">
+  <header class="topbar">
+    <div>
+      <div class="brand-title">TARATIIINDAHAN</div>
+      <div class="brand-tag">Everyday essentials · Shopping · Delivery</div>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="wallet-pill">Cashback Wallet: ₱0.00</span>
+      <span class="pill" id="role-pill">User: Guest</span>
+      <button class="btn-sm btn-admin-toggle" id="admin-toggle-btn" style="display:none;" onclick="toggleAdminPanel()">Admin Controls</button>
+      <button class="btn-sm" onclick="logoutSystem()">Sign Out</button>
+    </div>
+  </header>
+
+  
+  <section id="store-landing" class="store-landing">
+    <div class="landing-topline"><span class="landing-eyebrow">YOUR EVERYDAY ONLINE TIENDA</span><span class="landing-live"><i></i> Store is open</span></div>
+    <div class="landing-main">
+      <div class="landing-copy">
+        <p class="landing-kicker">GROCERY · HOME · GADGETS</p>
+        <h1>Everything you need,<br><em>all in one place.</em></h1>
+        <p class="landing-description">From pantry restocks to useful home finds and everyday tech, discover practical picks for your home and daily routine.</p>
+        <div class="landing-actions"><button class="landing-primary" onclick="enterShopping()">Explore the Store <span>→</span></button><button class="landing-secondary" onclick="enterShopping('Gadgets')">Explore Gadgets</button></div>
+        <div class="landing-assurance"><span>✓ Easy checkout</span><span>✓ Delivery or pick-up</span><span>✓ Order updates</span></div>
+      </div>
+      <div class="landing-showcase">
+        <div class="showcase-card showcase-main"><span class="showcase-label">PANTRY PICKS</span><strong>Stock up<br>for the week.</strong><span class="showcase-emoji">🛒🥫🍚</span></div>
+        <div class="showcase-card showcase-tech"><span class="showcase-label">TECH FINDS</span><strong>Everyday<br>tech essentials</strong><span class="showcase-emoji">📱🎧</span></div>
+        <div class="showcase-card showcase-home"><span class="showcase-label">HOME PICKS</span><strong>Little things<br>that help</strong><span class="showcase-emoji">💡🧺</span></div>
+      </div>
+    </div>
+    <div class="landing-category-heading"><div><span class="landing-kicker">START EXPLORING</span><h2>Shop by category</h2></div><span>Find what you need faster</span></div>
+    <div class="landing-categories">
+      <button onclick="enterShopping('Grocerys')"><span>🥫</span><b>Groceries</b><small>Pantry & food</small></button>
+      <button onclick="enterShopping('Daily Essentials')"><span>🏠</span><b>Home & Daily Needs</b><small>Useful home finds</small></button>
+      <button onclick="enterShopping('Raw Meat')"><span>🥩</span><b>Fresh Meat</b><small>Everyday cooking</small></button>
+      <button onclick="enterShopping('Gadgets')"><span>📱</span><b>Gadgets</b><small>Phones & accessories</small></button>
+    </div>
+    <section class="promo-strip" aria-label="Store promotions">
+      <article class="promo-card promo-welcome"><small>WELCOME TO TARATIIINDAHAN</small><strong>Your daily finds, just a few clicks away.</strong><span>Discover sulit essentials for your home, kitchen and everyday needs.</span></article>
+      <article class="promo-card promo-delivery"><small>SHOP EASY · RECEIVE EASY</small><strong>Need it delivered?</strong><span>Choose a delivery partner at checkout, or select store pick-up when available.</span></article>
+      <article class="promo-card promo-gadgets"><small>TECH CORNER</small><strong>Upgrade your everyday.</strong><span>Browse phones, audio accessories and useful gadgets in one place.</span></article>
+    </section>
+    <section class="partner-section">
+      <h3>Delivery partners & rider services</h3>
+      <p>Delivery partner names are listed for selection only. Booking, rider availability and live fares require an approved partner integration.</p>
+      <div class="partner-logo-row" aria-label="Available sample delivery services">
+        <span class="partner-logo panda-logo">foodpanda</span><span class="partner-logo grab-logo">Grab</span><span class="partner-logo joy-logo">JoyRide</span><span class="partner-logo joygo-logo">JoyGo</span><span class="partner-logo lala-logo">Lalamove</span><span class="partner-logo">Toktok</span>
+      </div>
+    </section>
+    <div class="landing-footer"><span>Made for convenient everyday shopping.</span><span>TARATIIINDAHAN · PRE-LAUNCH</span></div>
+  </section>
+
+  <div class="wrap" id="store-content" style="display:none">
+    <!-- Welcome Banner -->
+    <section class="hero">
+      <div>
+        <h2 id="store-greeting">Welcome to your store</h2>
+        <p>Browse the collection, build your basket, and choose delivery or pick-up when you check out.</p>
+      </div>
+      <div style="text-align:right;">
+        <span class="badge b-vip" id="hero-status">ACTIVE PLAN: BASIC PRIORITIZED</span>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Store highlights">
+      <div class="trust-item"><strong>🧾 Easy E-Receipt</strong>Keep a clear record of every order.</div>
+      <div class="trust-item"><strong>🚚 Flexible Fulfillment</strong>Choose delivery or store pick-up at checkout.</div>
+      <div class="trust-item"><strong>🎁 Cashback Wallet</strong>View eligible rewards after the store payment system is configured.</div>
+    </section>
+
+    <div class="prelaunch-alert"><strong>Store setup notice:</strong> This HTML is a storefront prototype. Customer accounts, inventory, orders, discounts, payment confirmation, delivery booking and admin access need a secure server and verified integrations before the store can accept real orders.</div>
+
+    <section class="tracker-card" id="my-orders-panel" style="background:#fff;padding:18px;margin-bottom:22px">
+      <div class="section-heading">
+        <div><h3>My Orders</h3><p>Check your latest order updates and delivery progress.</p></div>
+        <button class="mini-action" type="button" onclick="renderMyOrders()">Refresh</button>
+      </div>
+      <div id="my-orders-list"><div class="empty-orders">Your order updates will appear here after checkout.</div></div>
+    </section>
+
+    <!-- Subscription Comparison -->
+    <section class="sub-grid">
+      <div class="sub-card active-basic" id="card-basic">
+        <div>
+          <div class="sub-head">
+            <span class="badge b-basic">Basic Plan (Free)</span>
+            <strong>₱0.00 / mo</strong>
+          </div>
+          <h3>Standard Priority Access</h3>
+          <ul class="sub-list">
+            <li>• Prioritized order processing for all selected items</li>
+            <li>• Real-time item counter & expense tracker</li>
+            <li>• Instant printable digital E-Receipt</li>
+            <li>• Regular catalog pricing</li>
+          </ul>
+        </div>
+        <button class="sub-action" style="background:#e2e8f0; color:#1e293b;" onclick="activateBasic()">Select Basic Plan</button>
+      </div>
+
+      <div class="sub-card" id="card-premium">
+        <div>
+          <div class="sub-head">
+            <span class="badge b-vip">Premium VIP</span>
+            <strong>30% OFF + 2% Cashback</strong>
+          </div>
+          <h3>VIP Member Privileges</h3>
+          <ul class="sub-list">
+            <li>• Automatic 30% discount on every item added to cart</li>
+            <li>• 2% cashback credited to wallet upon checkout</li>
+            <li>• Express VIP priority queue & full savings breakdown</li>
+            <li>• Demo activation only — no payment or card details requested</li>
+          </ul>
+        </div>
+        <button class="sub-action" style="background:#d97706; color:#fff;" onclick="activatePremiumDemo()">Try Premium (Demo)</button>
+      </div>
+    </section>
+
+    <!-- ADMIN CONTROL PANEL (Visible only to admin123) -->
+    <section id="admin-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>Admin Control Center — TARATIIINDAHAN</h3>
+        <span class="badge b-vip">ADMIN123 SESSION</span>
+      </div>
+      <div class="admin-tabs">
+        <button class="atab active" onclick="switchAdminTab('menu', this)">Manage Menu & Hidden Drafts</button>
+        <button class="atab" onclick="switchAdminTab('orders', this)">Track & Update Customer Orders (<span id="ord-count">0</span>)</button>
+        <button class="atab" onclick="switchAdminTab('visitors', this)">Site Visitors Log (<span id="vis-count">0</span>)</button>
+      </div>
+
+      <!-- Tab 1: Manage Menu -->
+      <div id="atab-menu">
+        <form onsubmit="adminAddProduct(event)" class="admin-form-grid">
+          <input type="text" id="new-name" required placeholder="New Item Name" style="padding:8px; border:1px solid #d1d5db; border-radius:6px;">
+          <select id="new-cat" style="padding:8px; border:1px solid #d1d5db; border-radius:6px;">
+            <option value="Grocerys">Grocerys</option>
+            <option value="Raw Meat">Raw Meat</option>
+            <option value="Gadgets">Gadgets</option>
+            <option value="Delivery Platform">Delivery Platform</option>
+            <option value="Daily Essentials">Daily Essentials</option>
+          </select>
+          <input type="number" id="new-price" required min="1" step="0.01" placeholder="Price (PHP)" style="padding:8px; border:1px solid #d1d5db; border-radius:6px;">
+          <select id="new-hidden" style="padding:8px; border:1px solid #d1d5db; border-radius:6px;">
+            <option value="false">Public (Visible to All)</option>
+            <option value="true">Hidden Draft (Admin Only)</option>
+          </select>
+          <button type="submit" style="background:#059669; color:#fff; border:none; border-radius:6px; font-weight:700; padding:8px;">+ Add Product</button>
+        </form>
+        <div style="max-height:260px; overflow-y:auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Edit Price (₱)</th>
+                <th>Visibility Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-prod-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Track Orders -->
+      <div id="atab-orders" style="display:none; max-height:280px; overflow-y:auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Ref #</th>
+              <th>Customer</th>
+              <th>Tier</th>
+              <th>Items Ordered</th>
+              <th>Total Paid</th>
+              <th>Delivery / Status</th>
+              <th>Date/Time</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab 3: Visitor Logs -->
+      <div id="atab-visitors" style="display:none; max-height:280px; overflow-y:auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Visitor / Session</th>
+              <th>Status</th>
+              <th>Entry Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="admin-visitors-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MAIN STOREFRONT -->
+    <div class="store-layout">
+      <div>
+        <div class="cat-bar">
+          <button class="cat-btn active" onclick="selectCategory('All', this)">All Catalog</button>
+          <button class="cat-btn" onclick="selectCategory('Grocerys', this)">Page 1: Grocerys</button>
+          <button class="cat-btn" onclick="selectCategory('Raw Meat', this)">Page 2: Raw Meat</button>
+          <button class="cat-btn" onclick="selectCategory('Gadgets', this)">Page 3: Gadgets</button>
+          <button class="cat-btn" onclick="selectCategory('Delivery Platform', this)">Page 4: Delivery Platforms</button>
+          <button class="cat-btn" onclick="selectCategory('Daily Essentials', this)">Page 5: Daily Essentials</button>
+        </div>
+
+        <div class="catalog-tools">
+          <div class="search-row"><input type="text" id="search-input" placeholder="Search products, brands, or item code..." oninput="renderCatalog()"></div>
+          <select id="sort-products" aria-label="Sort products" onchange="renderCatalog()">
+            <option value="featured">Sort: Featured</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="name">Name: A to Z</option>
+          </select>
+          <button class="cat-btn" id="favorites-filter" onclick="toggleFavoritesFilter(this)">♡ Saved Items</button>
+        </div>
+        <div class="prod-grid" id="catalog-grid"></div>
+      </div>
+
+      <!-- EXPENSE TRACKER & CART -->
+      <aside class="tracker-card">
+        <div class="tracker-top">
+          <h3>Expense & Item Tracker</h3>
+          <span class="badge b-basic" id="cart-tier-badge">BASIC PRIORITY</span>
+        </div>
+
+        <div class="cart-items" id="cart-list">
+          <p style="text-align:center; color:var(--muted); padding:28px 0; font-size:0.88rem;">Your cart is currently empty.</p>
+        </div>
+
+        <div class="totals-box">
+          <div class="t-line">
+            <span>Selected Items Count:</span>
+            <strong id="sum-count">0</strong>
+          </div>
+          <div class="t-line">
+            <span>Regular Subtotal:</span>
+            <span id="sum-sub">₱0.00</span>
+          </div>
+          <div class="t-line" id="sum-disc-row" style="display:none; color:var(--emerald);">
+            <span>Premium VIP Discount (30%):</span>
+            <strong id="sum-disc">-₱0.00</strong>
+          </div>
+          <div class="t-grand">
+            <span>Total Expense:</span>
+            <span id="sum-total">₱0.00</span>
+          </div>
+          <div class="cb-banner" id="cb-preview" style="display:none;">
+            You will earn <span id="sum-cb">₱0.00</span> (2% demo cashback) at checkout!
+          </div>
+        </div>
+
+        <div class="checkout-bar">
+          <button class="btn-clear" id="btn-clear" disabled onclick="clearCart()">Clear</button>
+          <button class="btn-checkout" id="btn-checkout" disabled onclick="openCheckoutModal()">Proceed to Checkout</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- SECURE PAYMENT SETUP NOTICE -->
+<div class="overlay" id="card-modal" aria-hidden="true" style="display:none">
+  <div class="modal-card">
+    <h3 style="margin-bottom:8px">Premium membership setup</h3>
+    <p style="font-size:.9rem;color:var(--muted);line-height:1.55">Premium activation is currently unavailable. Before accepting real payments, connect a PCI-compliant payment provider using its hosted checkout or secure hosted fields.</p>
+    <div class="hint-box" style="margin:14px 0">For customer safety, TARATIIINDAHAN must not collect or store full card numbers or CVV/CVC. The payment provider should detect the card network (Visa, Mastercard, etc.), tokenize the card and return only a safe payment result or token.</div>
+    <button type="button" class="primary-btn" onclick="closeCardModal()">Close</button>
+  </div>
+</div>
+
+<!-- PRODUCT QUICK VIEW -->
+<div class="overlay" id="product-quick-modal" style="display:none;z-index:1150">
+  <div class="modal-card" style="width:min(480px,94vw)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 style="margin:0">Product details</h3>
+      <button type="button" class="btn-sm" onclick="closeProductQuickView()">Close</button>
+    </div>
+    <div id="quick-product-content" style="padding-top:12px"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT OPTIONS: fulfillment and payment are selected only after items are added -->
+<div class="overlay" id="checkout-modal" style="display:none;z-index:1200">
+  <div class="modal-card checkout-options-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 style="margin:0">Checkout</h3>
+      <button type="button" class="btn-sm" onclick="closeCheckoutModal()">Close</button>
+    </div>
+    <p style="font-size:.84rem;color:var(--muted);margin:7px 0 14px">Choose how you want to receive your order and how you want to pay.</p>
+
+    <div class="field">
+      <label for="fulfillment-method">Order type</label>
+      <select id="fulfillment-method" onchange="toggleFulfillmentFields()">
+        <option value="delivery">Delivery — send to my address</option>
+        <option value="pickup">Pick-up — I will collect my order</option>
+      </select>
+    </div>
+
+    <div id="delivery-checkout-fields">
+      <div class="field">
+        <label for="delivery-address">Delivery address / landmark</label>
+        <input id="delivery-address" placeholder="Barangay, street, house number or landmark" oninput="updateDeliveryEstimate()">
+      </div>
+      <div class="field">
+        <label for="delivery-service">Choose delivery partner / rider service</label>
+        <select id="delivery-service" onchange="updateDeliveryEstimate()">
+          <option value="foodpanda">foodpanda</option>
+          <option value="Grab">Grab / GrabExpress</option>
+          <option value="JoyRide">JoyRide</option>
+          <option value="JoyGo">JoyGo</option>
+          <option value="Lalamove">Lalamove</option>
+          <option value="Toktok">Toktok</option>
+        </select>
+      </div>
+      <div class="partner-logo-row" aria-label="Delivery partner brands">
+        <span class="partner-logo panda-logo">foodpanda</span>
+        <span class="partner-logo grab-logo">Grab</span>
+        <span class="partner-logo joy-logo">JoyRide</span>
+        <span class="partner-logo joygo-logo">JoyGo</span>
+        <span class="partner-logo lala-logo">Lalamove</span>
+        <span class="partner-logo">Toktok</span>
+      </div>
+      <div class="route-line"></div>
+      <div id="route-estimate" class="checkout-estimate">Enter your address to view a sample delivery estimate.</div>
+      <small style="color:#64748b">Distance and fare shown are sample estimates only. No live map, rider booking or GPS connection.</small>
+    </div>
+
+    <div id="pickup-checkout-fields" style="display:none">
+      <div class="pickup-note"><strong>Pick-up order selected</strong><br>You will collect the order from the store. No delivery rider or delivery fee will be added.</div>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label for="payment-method">Mode of payment</label>
+      <select id="payment-method" onchange="updatePaymentFields()">
+        <option value="GCash">GCash</option>
+        <option value="GrabPay">GrabPay (Grab)</option>
+        <option value="Maya">Maya</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+        <option value="Card">Debit / Credit Card (secure gateway setup required)</option>
+      </select>
+      <div id="payment-account-fields" class="payment-account-box">
+        <div class="field">
+          <label for="payment-account-name" id="payment-name-label">Account holder name</label>
+          <input id="payment-account-name" type="text" maxlength="70" autocomplete="off" placeholder="Name registered to your e-wallet">
+        </div>
+        <div class="field">
+          <label for="payment-account-number" id="payment-number-label">GCash mobile number</label>
+          <input id="payment-account-number" type="tel" maxlength="30" inputmode="tel" autocomplete="off" placeholder="09XX XXX XXXX">
+        </div>
+        <div class="field" id="bank-name-field" style="display:none">
+          <label for="payment-bank-name">Bank name</label>
+          <select id="payment-bank-name">
+            <option value="">Select your bank</option>
+            <option>BDO</option><option>BPI</option><option>Metrobank</option>
+            <option>Landbank</option><option>UnionBank</option><option>PNB</option>
+            <option>Security Bank</option><option>RCBC</option><option>Other bank</option>
+          </select>
+        </div>
+      </div>
+      <small style="color:#64748b;display:block;margin-top:8px">Pre-launch payment form only. Do not enter PINs, passwords, OTPs, CVVs or full card details. E-wallet/bank details here do not initiate or verify a transfer.</small>
+    </div>
+
+    <div class="checkout-summary-mini">
+      <div><span>Items total</span><strong id="checkout-items-total">₱0.00</strong></div>
+      <div><span>Delivery fee</span><strong id="checkout-delivery-total">₱0.00</strong></div>
+      <div><span>Estimated cashback (2%)</span><strong id="checkout-cashback-total">₱0.00</strong></div>
+      <div class="checkout-grand"><span>Estimated amount due</span><strong id="checkout-grand-total">₱0.00</strong></div>
+    </div>
+    <button type="button" class="primary-btn" style="width:100%;margin-top:14px" onclick="checkoutOrder()">Confirm Order & Generate E-Receipt</button>
+  </div>
+</div>
+
+<!-- DIGITAL E-RECEIPT MODAL -->
+<div class="overlay" id="receipt-modal">
+  <div class="receipt-box">
+    <div class="order-progress" id="order-progress">
+      <strong id="order-progress-title">Your order is being processed!</strong>
+      <p id="order-progress-message">Order received. The store is preparing your order update.</p>
+      <div class="progress-track"><div class="progress-fill" id="order-progress-fill"></div></div>
+      <div class="status-caption" id="order-progress-caption">Order received → Processing → Rider assigned → On the way → Delivered</div>
+    </div>
+    <div class="r-head">
+      <h3>TARATIIINDAHAN</h3>
+      <div style="font-size:0.76rem;">OFFICIAL DIGITAL E-RECEIPT</div>
+      <div id="rec-ref" style="font-size:0.74rem; font-weight:bold; margin-top:4px;"></div>
+      <div id="rec-date" style="font-size:0.72rem;"></div>
+      <div id="rec-cust" style="font-size:0.74rem; margin-top:3px;"></div>
+      <div id="rec-tier" style="font-size:0.74rem; font-weight:bold;"></div>
+      <div id="rec-payment" style="font-size:0.72rem;margin-top:4px;">PAYMENT: Demo checkout</div>
+    </div>
+
+    <div class="r-body" id="rec-items"></div>
+
+    <div style="font-size:0.84rem;">
+      <div class="r-line"><span>REGULAR SUBTOTAL:</span><span id="rec-sub">₱0.00</span></div>
+      <div class="r-line" id="rec-disc-line"><span>VIP DISCOUNT (30%):</span><span id="rec-disc">-₱0.00</span></div>
+      <div class="r-line" style="font-weight:bold; font-size:1rem; border-top:1px solid #111827; padding-top:6px; margin-top:6px;">
+        <span>TOTAL + DELIVERY:</span><span id="rec-total">₱0.00</span>
+      </div>
+      <div class="r-line" id="rec-cb-line" style="margin-top:6px; font-weight:bold;">
+        <span>2% CASHBACK EARNED:</span><span id="rec-cb">₱0.00</span>
+      </div>
+    </div>
+
+    <div class="r-footer">
+      <div><strong>Nowski — The Web Developer</strong></div>
+      <div class="r-notice">
+        NOTICE: Demo receipt only. No real payment, bank transfer, delivery booking or live rider tracking is processed.
+      </div>
+    </div>
+
+    <div class="r-btns">
+      <button style="background:#1e293b; color:#fff;" onclick="window.print()">Print your E-Receipt</button>
+      <button style="background:#059669; color:#fff;" onclick="finishOrder()">New Order</button>
+      <button style="background:#e5e7eb; color:#111827;" onclick="document.getElementById('receipt-modal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const defaultCatalog = [
+    // Grocerys
+    { id: 101, name: "Premium Jasmine Rice (5kg)", category: "Grocerys", price: 295, code: "GRC-01", hidden: false },
+    { id: 102, name: "Pure Vegetable Cooking Oil (1L)", category: "Grocerys", price: 118, code: "GRC-02", hidden: false },
+    { id: 103, name: "Farm Fresh White Eggs (1 Tray / 30s)", category: "Grocerys", price: 245, code: "GRC-03", hidden: false },
+    { id: 104, name: "Soy Sauce & Vinegar Value Pack", category: "Grocerys", price: 89, code: "GRC-04", hidden: false },
+    { id: 105, name: "3-in-1 Barista Coffee (20 Sachets)", category: "Grocerys", price: 165, code: "GRC-05", hidden: false },
+    { id: 106, name: "Canned Corned Beef & Tuna Bundle", category: "Grocerys", price: 190, code: "GRC-06", hidden: false },
+
+    // Raw Meat
+    { id: 201, name: "Fresh Pork Belly / Liempo (1kg)", category: "Raw Meat", price: 360, code: "MEAT-01", hidden: false },
+    { id: 202, name: "Choice Chicken Breast Fillet (1kg)", category: "Raw Meat", price: 240, code: "MEAT-02", hidden: false },
+    { id: 203, name: "Lean Ground Beef / Giniling (1kg)", category: "Raw Meat", price: 410, code: "MEAT-03", hidden: false },
+    { id: 204, name: "Pork Kasim / Shoulder Cut (1kg)", category: "Raw Meat", price: 325, code: "MEAT-04", hidden: false },
+    { id: 205, name: "Whole Dressed Chicken (1.2kg)", category: "Raw Meat", price: 230, code: "MEAT-05", hidden: false },
+    { id: 206, name: "Beef Short Ribs / Bulalo Cut (1kg)", category: "Raw Meat", price: 450, code: "MEAT-06", hidden: false },
+
+    // Gadgets & branded smartphones (sample store listings)
+    { id: 301, name: "Infinix SMART 10 Smartphone", category: "Gadgets", brand: "INFINIX", price: 4499, code: "INF-SM10", hidden: false },
+    { id: 302, name: "Samsung Galaxy A06 Smartphone", category: "Gadgets", brand: "SAMSUNG", price: 5490, code: "SAM-A06", hidden: false },
+    { id: 303, name: "Apple iPhone 13 (128GB)", category: "Gadgets", brand: "iPhone", price: 24990, code: "APL-IP13", hidden: false },
+    { id: 304, name: "Infinix NOTE Series Smartphone", category: "Gadgets", brand: "INFINIX", price: 8999, code: "INF-NOTE", hidden: false },
+    { id: 305, name: "Samsung Galaxy Buds FE", category: "Gadgets", brand: "SAMSUNG", price: 3990, code: "SAM-BUDS", hidden: false },
+    { id: 306, name: "Apple AirPods (2nd Generation)", category: "Gadgets", brand: "Apple", price: 6990, code: "APL-AIR", hidden: false },
+    { id: 307, name: "20,000mAh Fast-Charge Powerbank", category: "Gadgets", brand: "Accessories", price: 1150, code: "GDG-PB20", hidden: false },
+    { id: 308, name: "65W Type-C Fast Charger", category: "Gadgets", brand: "Accessories", price: 890, code: "GDG-65W", hidden: false },
+
+    // Delivery platforms — real, recognizable services
+    { id: 401, name: "foodpanda Food & Grocery Delivery", category: "Delivery Platform", brand: "foodpanda", price: 49, code: "FOODPANDA", hidden: false },
+    { id: 402, name: "GrabFood / GrabExpress Delivery", category: "Delivery Platform", brand: "Grab", price: 60, code: "GRAB", hidden: false },
+    { id: 403, name: "JoyRide Delivery Service", category: "Delivery Platform", brand: "JoyRide", price: 55, code: "JOYRIDE", hidden: false },
+    { id: 404, name: "Lalamove Parcel Delivery", category: "Delivery Platform", brand: "Lalamove", price: 95, code: "LALAMOVE", hidden: false },
+
+    // Home & Daily Needs — useful household and practical essentials
+    { id: 501, name: "Kitchen Paper Towels (6 Rolls)", category: "Daily Essentials", brand: "HOME BASICS", price: 129, code: "HOME-PT06", hidden: false },
+    { id: 502, name: "Heavy-Duty Garbage Bags (30 pcs)", category: "Daily Essentials", brand: "HOME BASICS", price: 89, code: "HOME-GB30", hidden: false },
+    { id: 503, name: "Food Storage Containers (5-Piece Set)", category: "Daily Essentials", brand: "KITCHEN PICKS", price: 199, code: "KIT-FC05", hidden: false },
+    { id: 504, name: "LED Bulb 9W Daylight (2-Pack)", category: "Daily Essentials", brand: "LED HOME", price: 115, code: "LED-09X2", hidden: false },
+    { id: 505, name: "AA Alkaline Batteries (4-Pack)", category: "Daily Essentials", brand: "ENERGIZER", price: 139, code: "BAT-AA04", hidden: false },
+    { id: 506, name: "Power Strip with 3 Outlets", category: "Daily Essentials", brand: "HOME ELECTRIC", price: 249, code: "ELEC-3OUT", hidden: false },
+    { id: 507, name: "Drinking Water (6 x 1.5L)", category: "Daily Essentials", brand: "PURE WATER", price: 150, code: "WATER-6X", hidden: false },
+    { id: 508, name: "Kitchen Aluminum Foil (10m)", category: "Daily Essentials", brand: "KITCHEN PICKS", price: 69, code: "KIT-FOIL", hidden: false },
+    { id: 509, name: "Reusable Shopping Bags (3-Pack)", category: "Daily Essentials", brand: "ECO HOME", price: 99, code: "ECO-BAG3", hidden: false },
+    { id: 510, name: "First Aid Kit — Basic Home Set", category: "Daily Essentials", brand: "SAFE HOME", price: 299, code: "SAFE-FAK", hidden: false },
+    { id: 511, name: "Kitchen Dishwashing Liquid (1L)", category: "Daily Essentials", brand: "HOME BASICS", price: 105, code: "HOME-DW1", hidden: false },
+    { id: 512, name: "Laundry Detergent Powder (1.8kg)", category: "Daily Essentials", brand: "SURF", price: 165, code: "SURF-18", hidden: false },
+
+    // Admin Hidden Drafts (Visible only when logged in as admin123)
+    { id: 901, name: "VIP Mystery Gadget Box (Unreleased)", category: "Gadgets", price: 3499, code: "DRAFT-01", hidden: true },
+    { id: 902, name: "Wagyu Beef Cubes 500g (Upcoming)", category: "Raw Meat", price: 890, code: "DRAFT-02", hidden: true }
+  ];
+
+  let catalog = JSON.parse(localStorage.getItem("tt_catalog")) || defaultCatalog;
+  const refreshedHomeItems = defaultCatalog.filter(p => p.id >= 501 && p.id <= 512);
+  const oldHomeIds = new Set([501,502,503,504,505,506,507,508,509,510,511,512]);
+  if (catalog.some(p => oldHomeIds.has(p.id))) {
+    catalog = catalog.filter(p => !oldHomeIds.has(p.id)).concat(refreshedHomeItems);
+    localStorage.setItem("tt_catalog", JSON.stringify(catalog));
+  }
+  let ordersLog = JSON.parse(localStorage.getItem("tt_orders")) || [];
+  let visitorsLog = JSON.parse(localStorage.getItem("tt_visitors")) || [];
+
+  let isAdmin = false;
+  let userName = "Guest";
+  let currentUsername = "";
+  const USERS_KEY = "tt_customers_v2";
+  function getCustomers(){ try{return JSON.parse(localStorage.getItem(USERS_KEY))||[]}catch(e){return []} }
+  function saveCustomers(list){localStorage.setItem(USERS_KEY,JSON.stringify(list))}
+  function registerCustomer(e){
+    e.preventDefault();
+    const name=document.getElementById("reg-name").value.trim();
+    const username=document.getElementById("reg-username").value.trim();
+    const password=document.getElementById("reg-password").value;
+    const confirm=document.getElementById("reg-confirm").value;
+    if(password!==confirm){notify("Passwords do not match.");return}
+    const users=getCustomers();
+    if(users.some(u=>u.username.toLowerCase()===username.toLowerCase())){notify("That username is already registered.");return}
+    users.push({name,username,password,created:new Date().toISOString(),tier:"basic"});
+    saveCustomers(users);
+    document.getElementById("cust-username").value=username;
+    document.getElementById("cust-password").value=password;
+    notify("Account created. You can now sign in.");
+    switchLoginMode("login");
+  }
+  function activatePremiumDemo(){
+    tier="premium";
+    document.getElementById("card-premium").classList.add("active-premium");
+    document.getElementById("card-basic").classList.remove("active-basic");
+    document.getElementById("hero-status").innerText="ACTIVE PLAN: PREMIUM VIP (DEMO)";
+    document.getElementById("cart-tier-badge").className="badge b-vip";
+    document.getElementById("cart-tier-badge").innerText="VIP: 30% OFF + 2% CB";
+    const users=getCustomers(), u=users.find(x=>x.username===currentUsername);
+    if(u){u.tier="premium";saveCustomers(users)}
+    renderCatalog();renderCart();notify("Premium demo activated — no payment taken.");
+  }
+  let tier = "basic";
+  let wallet = 0;
+  function walletStorageKey(){return "tt_wallet_"+(currentUsername||"guest");}
+  function loadWallet(){wallet=parseFloat(localStorage.getItem(walletStorageKey()))||0;}
+  function saveWallet(){localStorage.setItem(walletStorageKey(),wallet.toFixed(2));}
+  let activeCategory = "All";
+  let cart = [];
+  let favoritesOnly = false;
+  function favoritesKey(){return "tt_favorites_"+(currentUsername||"guest");}
+  function getFavorites(){try{return JSON.parse(localStorage.getItem(favoritesKey()))||[]}catch(e){return []}}
+  function toggleFavorite(id){
+    const fav=getFavorites(), index=fav.indexOf(id);
+    if(index>=0) fav.splice(index,1); else fav.push(id);
+    localStorage.setItem(favoritesKey(),JSON.stringify(fav));
+    renderCatalog();
+    notify(index>=0?"Removed from Saved Items.":"Added to Saved Items.");
+  }
+  function toggleFavoritesFilter(btn){
+    favoritesOnly=!favoritesOnly;
+    btn.classList.toggle("active",favoritesOnly);
+    btn.textContent=favoritesOnly?"♥ Showing Saved":"♡ Saved Items";
+    renderCatalog();
+  }
+  function enterShopping(category){
+    document.getElementById("store-landing").style.display="none";
+    document.getElementById("store-content").style.display="block";
+    if(category){
+      activeCategory=category;
+      document.querySelectorAll(".cat-btn").forEach(b=>b.classList.toggle("active",b.textContent.includes(category==="Grocerys"?"Page 1":category==="Raw Meat"?"Page 2":category==="Gadgets"?"Page 3":category==="Daily Essentials"?"Page 5":category)));
+    }
+    renderCatalog();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  // Record immediate site arrival even before login
+  (function logSiteArrival() {
+    const arrival = {
+      visitor: "Unauthenticated Visitor #" + (visitorsLog.length + 1),
+      status: "Landed on Login Screen",
+      time: new Date().toLocaleString("en-PH")
+    };
+    visitorsLog.push(arrival);
+    localStorage.setItem("tt_visitors", JSON.stringify(visitorsLog));
+  })();
+
+  function notify(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 2800);
+  }
+
+  function php(val) {
+    return "₱" + Number(val).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // Login Gate Controls
+  function switchLoginMode(mode) {
+    ["login","register","admin"].forEach(m=>{
+      const btn=document.getElementById("btn-mode-"+(m==="login"?"login":m==="register"?"register":"admin"));
+      if(btn) btn.classList.toggle("active",mode===m);
+    });
+    document.getElementById("form-user").style.display=mode==="login"?"block":"none";
+    document.getElementById("form-register").style.display=mode==="register"?"block":"none";
+    document.getElementById("form-admin").style.display=mode==="admin"?"block":"none";
+  }
+
+  function loginAsCustomer(e) {
+    e.preventDefault();
+    const username=document.getElementById("cust-username").value.trim();
+    const password=document.getElementById("cust-password").value;
+    const account=getCustomers().find(u=>u.username.toLowerCase()===username.toLowerCase() && u.password===password);
+    if(!account){notify("Account not found or password is incorrect. Sign up first.");return}
+    isAdmin=false; userName=account.name; currentUsername=account.username;
+    tier=account.tier==="premium"?"premium":"basic";
+    loadWallet();
+    visitorsLog.push({visitor:userName+" (@"+currentUsername+")",status:"Signed in ("+tier.toUpperCase()+")",time:new Date().toLocaleString("en-PH")});
+    localStorage.setItem("tt_visitors",JSON.stringify(visitorsLog));
+    enterApp();
+    if(tier==="premium") activatePremiumDemo(); else activateBasic();
+  }
+
+  function loginAsAdmin(e) {
+    e.preventDefault();
+    const u = document.getElementById("adm-user").value.trim();
+    const p = document.getElementById("adm-pass").value.trim();
+
+    if (u === "admin123" && p === "admin123") {
+      isAdmin = true;
+      userName = "Admin (Nowski)";
+      currentUsername = "admin";
+      loadWallet();
+      enterApp();
+      document.getElementById("admin-toggle-btn").style.display = "inline-block";
+      document.getElementById("admin-panel").style.display = "block";
+      renderAdminTables();
+      notify("Admin Alert: " + visitorsLog.length + " visitor entry(s) recorded on site.");
+    } else {
+      alert("Invalid Admin Credentials. Please check username and password.");
+    }
+  }
+
+  function enterApp() {
+    document.getElementById("login-gate").style.display = "none";
+    document.getElementById("app-shell").style.display = "block";
+    document.getElementById("store-landing").style.display = "block";
+    document.getElementById("store-content").style.display = "none";
+    const greet=document.getElementById("store-greeting");
+    if(greet) greet.innerText="Welcome, "+userName+"!";
+    document.getElementById("role-pill").innerText = isAdmin ? "Role: ADMIN123" : "Customer: " + userName;
+    document.getElementById("wallet-pill").innerText = "Cashback Wallet: " + php(wallet);
+    renderCatalog();
+    renderCart();
+    renderMyOrders();
+  }
+
+  function logoutSystem() {
+    isAdmin = false;
+    cart = [];
+    currentUsername = "";
+    userName = "Guest";
+    document.getElementById("admin-panel").style.display = "none";
+    document.getElementById("admin-toggle-btn").style.display = "none";
+    document.getElementById("app-shell").style.display = "none";
+    document.getElementById("store-landing").style.display = "block";
+    document.getElementById("store-content").style.display = "none";
+    favoritesOnly=false;
+    document.getElementById("login-gate").style.display = "flex";
+  }
+
+  // Subscription Tier Logic
+  function activateBasic() {
+    tier = "basic";
+    document.getElementById("card-basic").classList.add("active-basic");
+    document.getElementById("card-premium").classList.remove("active-premium");
+    document.getElementById("hero-status").innerText = "ACTIVE PLAN: BASIC PRIORITIZED";
+    document.getElementById("cart-tier-badge").className = "badge b-basic";
+    document.getElementById("cart-tier-badge").innerText = "BASIC PRIORITY";
+    renderCatalog();
+    renderCart();
+    notify("Basic Plan active: Orders are prioritized.");
+  }
+
+  function openCardModal() {
+    document.getElementById("card-modal").style.display = "flex";
+  }
+
+  function closeCardModal() {
+    document.getElementById("card-modal").style.display = "none";
+  }
+
+  function submitCardRegistration(e) {
+    if(e) e.preventDefault();
+    notify("Premium activation is disabled until a real payment provider is configured.");
+    closeCardModal();
+  }
+
+  function updatePaymentFields(){
+    const method=document.getElementById("payment-method")?.value||"GCash";
+    const nameLabel=document.getElementById("payment-name-label");
+    const numberLabel=document.getElementById("payment-number-label");
+    const numberInput=document.getElementById("payment-account-number");
+    let bankField=document.getElementById("bank-name-field");
+    const bankSelect=document.getElementById("payment-bank-name");
+    const accountBox=document.getElementById("payment-account-fields");
+    if(method==="Card"){
+      if(accountBox) accountBox.innerHTML='<div style="font-weight:800;color:#1e293b">Secure card checkout is not connected yet.</div><p style="font-size:.84rem;color:#64748b;margin:6px 0 0">When configured, card number, expiry and security code must be entered only in the payment provider’s hosted checkout. The store must never collect or store CVV.</p>';
+      if(bankField) bankField.style.display="none";
+      return;
+    } else if(accountBox && !document.getElementById("payment-account-name")){
+      accountBox.innerHTML='<div class="field"><label for="payment-account-name" id="payment-name-label">Account holder name</label><input id="payment-account-name" type="text" maxlength="70" autocomplete="off" placeholder="Name registered to your e-wallet"></div><div class="field"><label for="payment-account-number" id="payment-number-label">GCash mobile number</label><input id="payment-account-number" type="tel" maxlength="30" inputmode="tel" autocomplete="off" placeholder="09XX XXX XXXX"></div><div class="field" id="bank-name-field" style="display:none"><label for="payment-bank-name">Bank name</label><select id="payment-bank-name"><option value="">Select your bank</option><option>BDO</option><option>BPI</option><option>Metrobank</option><option>Landbank</option><option>UnionBank</option><option>PNB</option><option>Security Bank</option><option>RCBC</option><option>Other bank</option></select></div>';
+      bankField=document.getElementById("bank-name-field");
+    }
+    if(method==="Bank Transfer"){
+      if(nameLabel) nameLabel.textContent="Account holder name";
+      if(numberLabel) numberLabel.textContent="Bank account number";
+      if(numberInput) numberInput.placeholder="Enter account number";
+      if(bankField) bankField.style.display="block";
+      if(bankSelect) bankSelect.required=true;
+    }else{
+      if(nameLabel) nameLabel.textContent="Name registered to your e-wallet";
+      if(numberLabel) numberLabel.textContent=method+" mobile number";
+      if(numberInput) numberInput.placeholder="09XX XXX XXXX";
+      if(bankField) bankField.style.display="none";
+      if(bankSelect){bankSelect.required=false;bankSelect.value="";}
+    }
+  }
+
+  function validateDemoPaymentFields(){
+    const method=document.getElementById("payment-method")?.value||"GCash";
+    if(method==="Card"){notify("Card payments are unavailable until a secure payment gateway is integrated.");return false;}
+    const name=(document.getElementById("payment-account-name")?.value||"").trim();
+    const number=(document.getElementById("payment-account-number")?.value||"").trim();
+    const bank=document.getElementById("payment-bank-name")?.value||"";
+    if(!name){notify("Please enter the account holder name.");return false;}
+    if(!number){notify("Please enter the e-wallet mobile number or bank account number.");return false;}
+    if(method==="Bank Transfer" && !bank){notify("Please select your bank.");return false;}
+    return true;
+  }
+
+  function openProductQuickView(id){
+    const item=catalog.find(p=>p.id===id);
+    if(!item)return;
+    const description=item.description||`${item.name} from the ${item.category} section. Check the product details and add it to your cart when ready.`;
+    const brand=item.brand||"TARATIIINDAHAN";
+    const code=item.code||"Store item";
+    const stock=(item.stock!==undefined && item.stock!==null)?item.stock:"Available subject to store confirmation";
+    const recent=JSON.parse(localStorage.getItem("tt_recent_"+currentUsername)||"[]").filter(x=>x!==id);
+    recent.unshift(id); localStorage.setItem("tt_recent_"+currentUsername,JSON.stringify(recent.slice(0,8)));
+    const content=document.getElementById("quick-product-content");
+    content.innerHTML=`
+      <div class="quick-product-visual">${productIcon(item)}</div>
+      <div style="font-size:.78rem;color:#64748b;font-weight:700">${escapeHTML(item.category)}</div>
+      <h3 style="margin:4px 0 7px">${escapeHTML(item.name)}</h3>
+      <div style="font-size:1.2rem;font-weight:900;color:var(--emerald)">${php(tier==="premium"?item.price*.7:item.price)}</div>
+      <p style="font-size:.88rem;line-height:1.55;color:#475569">${escapeHTML(description)}</p>
+      <div class="quick-product-meta">
+        <div><strong>Brand</strong><br>${escapeHTML(brand)}</div>
+        <div><strong>Item code</strong><br>${escapeHTML(code)}</div>
+        <div><strong>Category</strong><br>${escapeHTML(item.category)}</div>
+        <div><strong>Availability</strong><br>${escapeHTML(String(stock))}</div>
+      </div>
+      <div class="product-trust-note">Before ordering, confirm the actual stock, product condition, warranty and final price with the store.</div>
+      <button class="primary-btn" style="width:100%;margin-top:10px" onclick="addToCart(${item.id});closeProductQuickView()">Add to Cart</button>`;
+    document.getElementById("product-quick-modal").style.display="flex";
+  }
+  function closeProductQuickView(){document.getElementById("product-quick-modal").style.display="none";}
+
+  function openCheckoutModal(){
+    if(!cart.length) return;
+    const modal=document.getElementById("checkout-modal");
+    modal.style.display="flex";
+    updatePaymentFields();
+    toggleFulfillmentFields();
+    updateCheckoutSummary();
+  }
+  function closeCheckoutModal(){document.getElementById("checkout-modal").style.display="none";}
+  function toggleFulfillmentFields(){
+    const method=document.getElementById("fulfillment-method").value;
+    document.getElementById("delivery-checkout-fields").style.display=method==="delivery"?"block":"none";
+    document.getElementById("pickup-checkout-fields").style.display=method==="pickup"?"block":"none";
+    updateCheckoutSummary();
+  }
+  function updateDeliveryEstimate(){
+    const address=(document.getElementById("delivery-address")?.value||"").trim();
+    const service=document.getElementById("delivery-service")?.value||"foodpanda";
+    const base={"foodpanda":49,"Grab":60,"JoyRide":55,"JoyGo":55,"Lalamove":95,"Toktok":65}[service]||55;
+    // Illustrative distance only; actual fares depend on provider quote and route.
+    const estimatedKm=address?Math.min(18,Math.max(2,2+(address.length%13))):0;
+    const fare=base+(estimatedKm?Math.ceil(estimatedKm)*8:0);
+    const out=document.getElementById("route-estimate");
+    if(out) out.innerHTML=address
+      ? `<strong>Store → ${escapeHTML(address)}</strong><br>Sample distance: about ${estimatedKm.toFixed(1)} km<br>Estimated ${escapeHTML(service)} delivery fee: <strong>${php(fare)}</strong>`
+      : "Enter your address to view a sample delivery estimate.";
+    updateCheckoutSummary();
+    return {service,address,distance:estimatedKm,fare:address?fare:0};
+  }
+  function getCheckoutDelivery(){
+    const method=document.getElementById("fulfillment-method")?.value||"delivery";
+    if(method==="pickup") return {method:"Pick-up",service:"Customer pick-up",address:"Store pick-up",distance:0,fare:0};
+    const estimate=updateDeliveryEstimate();
+    return {method:"Delivery",service:estimate.service,address:estimate.address,distance:estimate.distance,fare:estimate.fare};
+  }
+  function updateCheckoutSummary(){
+    const items=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+    const discount=tier==="premium"?items*.30:0;
+    const payable=items-discount;
+    const method=document.getElementById("fulfillment-method")?.value||"delivery";
+    let deliveryFee=0;
+    if(method==="delivery"){
+      const address=(document.getElementById("delivery-address")?.value||"").trim();
+      if(address){
+        const service=document.getElementById("delivery-service")?.value||"foodpanda";
+        const base={"foodpanda":49,"Grab":60,"JoyRide":55,"JoyGo":55,"Lalamove":95,"Toktok":65}[service]||55;
+        const km=Math.min(18,Math.max(2,2+(address.length%13)));
+        deliveryFee=base+Math.ceil(km)*8;
+      }
+    }
+    const cashback=payable*.02;
+    const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=php(value)};
+    put("checkout-items-total",payable);
+    put("checkout-delivery-total",deliveryFee);
+    put("checkout-cashback-total",cashback);
+    put("checkout-grand-total",payable+deliveryFee);
+  }
+  document.addEventListener("input",e=>{if(e.target && e.target.id==="delivery-address")updateDeliveryEstimate()});
+  document.addEventListener("change",e=>{if(e.target && e.target.id==="fulfillment-method")toggleFulfillmentFields()});
+  function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+  document.addEventListener("input",e=>{if(e.target && e.target.id==="delivery-address")updateDeliveryEstimate()});
+  // Catalog & Category Filtering
+  function selectCategory(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderCatalog();
+  }
+
+  function getVisualClass(cat) {
+    if (cat === "Grocerys") return "vis-grocerys";
+    if (cat === "Raw Meat") return "vis-meat";
+    if (cat === "Gadgets") return "vis-gadgets";
+    if (cat === "Delivery Platform") return "vis-delivery";
+    return "vis-essentials";
+  }
+
+  function brandClass(item){
+    const b=(item.brand||"").toLowerCase();
+    if(b.includes("infinix")) return "brand-infinix";
+    if(b.includes("samsung")) return "brand-samsung";
+    if(b.includes("iphone")||b==="apple") return "brand-apple";
+    if(b==="foodpanda") return "brand-foodpanda";
+    if(b==="grab") return "brand-grab";
+    if(b==="joyride") return "brand-joyride";
+    if(b==="lalamove") return "brand-lalamove";
+    if(b==="dove") return "brand-dove";
+    if(b==="surf") return "brand-surf";
+    if(b==="colgate") return "brand-colgate";
+    if(b==="safeguard") return "brand-safeguard";
+    if(b==="downy") return "brand-downy";
+    if(b.includes("head")) return "brand-hs";
+    return "brand-generic";
+  }
+  function brandMark(item){
+    if((item.brand||"").toLowerCase()==="foodpanda"){
+      return '<img class="official-brand-logo" src="https://www.foodpanda.com/wp-content/uploads/2024/05/foodpanda-logo-RGB-horizontal.webp" alt="foodpanda official logo">';
+    }
+    // Branded wordmarks are text treatments; they are not copied image files.
+    return `<span class="brand-wordmark">${escapeHTML(item.brand || item.category)}</span>`;
+  }
+  function productIcon(item){
+    const n=item.name.toLowerCase(), c=item.category;
+    if(c==="Gadgets"){
+      if(n.includes("smartphone")) return "📱";
+      if(n.includes("buds")||n.includes("airpods")) return "🎧";
+      if(n.includes("powerbank")) return "🔋";
+      if(n.includes("charger")) return "🔌";
+      return "💻";
+    }
+    if(c==="Delivery Platform"){
+      if(n.includes("foodpanda")) return "🐼";
+      if(n.includes("grab")) return "🟢";
+      if(n.includes("joyride")) return "🏍️";
+      if(n.includes("lalamove")) return "🚚";
+      return "📦";
+    }
+    if(c==="Grocerys"){
+      if(n.includes("rice"))return "🍚"; if(n.includes("oil"))return "🫒"; if(n.includes("egg"))return "🥚";
+      if(n.includes("sauce")||n.includes("vinegar"))return "🧂"; if(n.includes("coffee"))return "☕"; return "🛒";
+    }
+    if(c==="Raw Meat"){
+      if(n.includes("chicken"))return "🍗"; if(n.includes("beef")||n.includes("bulalo"))return "🥩"; return "🥓";
+    }
+    if(n.includes("paper towel"))return "🧻"; if(n.includes("garbage"))return "🗑️";
+    if(n.includes("container"))return "🥡"; if(n.includes("bulb"))return "💡";
+    if(n.includes("battery"))return "🔋"; if(n.includes("power strip"))return "🔌";
+    if(n.includes("water"))return "💧"; if(n.includes("foil"))return "🍱";
+    if(n.includes("bag"))return "🛍️"; if(n.includes("first aid"))return "🩹";
+    if(n.includes("dishwashing"))return "🧽"; if(n.includes("detergent"))return "🫧";
+    return "🏠";
+  }
+  function renderCatalog() {
+    const grid = document.getElementById("catalog-grid");
+    const q = document.getElementById("search-input").value.toLowerCase();
+    grid.innerHTML = "";
+
+    const visibleItems = catalog.filter(item => {
+      if (item.hidden && !isAdmin) return false;
+      const matchCat = activeCategory === "All" || item.category === activeCategory;
+      const matchQuery = item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || (item.brand||"").toLowerCase().includes(q) || (item.code||"").toLowerCase().includes(q);
+      const matchFavorite = !favoritesOnly || getFavorites().includes(item.id);
+      return matchCat && matchQuery && matchFavorite;
+    });
+    const sortMode=document.getElementById("sort-products")?.value||"featured";
+    if(sortMode==="price-low") visibleItems.sort((a,b)=>a.price-b.price);
+    if(sortMode==="price-high") visibleItems.sort((a,b)=>b.price-a.price);
+    if(sortMode==="name") visibleItems.sort((a,b)=>a.name.localeCompare(b.name));
+
+    if (visibleItems.length === 0) {
+      grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:var(--muted); padding:30px;">No matching items found in this category.</p>';
+      return;
+    }
+
+    visibleItems.forEach(item => {
+      const vipPrice = item.price * 0.70;
+      const priceBlock = tier === "premium"
+        ? `<span class="p-old">${php(item.price)}</span><span class="p-vip">${php(vipPrice)}</span>`
+        : `<span class="p-reg">${php(item.price)}</span>`;
+
+      const draftBadge = item.hidden ? `<span class="draft-tag">HIDDEN DRAFT (ADMIN ONLY)</span>` : "";
+
+      grid.innerHTML += `
+        <div class="prod-card">
+          <button class="save-product ${getFavorites().includes(item.id)?"saved":""}" title="Save item" aria-label="Save ${escapeHTML(item.name)}" onclick="toggleFavorite(${item.id})">${getFavorites().includes(item.id)?"♥":"♡"}</button>
+          <div class="prod-visual ${getVisualClass(item.category)}">
+            ${draftBadge}
+            <div class="product-art ${brandClass(item)}">
+              ${brandMark(item)}
+              <span class="prod-icon">${productIcon(item)}</span>
+            </div>
+            <span class="prod-code">${item.code || item.category}</span>
+          </div>
+          <div class="prod-body">
+            <div>
+              <div class="prod-cat">${item.category}</div>
+              <div class="prod-title">${item.name}</div>
+            </div>
+            <div>
+              <div class="price-wrap">${priceBlock}</div>
+              <div class="product-action-row">
+                <button class="btn-sm" type="button" onclick="openProductQuickView(${item.id})">Details</button>
+                <button class="add-cart-btn" onclick="addToCart(${item.id})">+ Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  // Cart & Expense Tracker
+  function addToCart(id) {
+    const found = cart.find(c => c.id === id);
+    if (found) {
+      found.qty += 1;
+    } else {
+      const prod = catalog.find(p => p.id === id);
+      if (prod) cart.push({ ...prod, qty: 1 });
+    }
+    renderCart();
+    notify("Item added to expense tracker.");
+  }
+
+  function updateQty(id, delta) {
+    const item = cart.find(c => c.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) {
+      cart = cart.filter(c => c.id !== id);
+    }
+    renderCart();
+  }
+
+  function clearCart() {
+    cart = [];
+    renderCart();
+    notify("Cart cleared.");
+  }
+
+  function renderCart() {
+    const list = document.getElementById("cart-list");
+    const btnClear = document.getElementById("btn-clear");
+    const btnCheck = document.getElementById("btn-checkout");
+
+    if (cart.length === 0) {
+      list.innerHTML = '<p style="text-align:center; color:var(--muted); padding:28px 0; font-size:0.88rem;">Your cart is currently empty.</p>';
+      btnClear.disabled = true;
+      btnCheck.disabled = true;
+    } else {
+      btnClear.disabled = false;
+      btnCheck.disabled = false;
+      list.innerHTML = cart.map(item => {
+        const unit = tier === "premium" ? item.price * 0.70 : item.price;
+        return `
+          <div class="c-row">
+            <div>
+              <strong>${item.name}</strong><br>
+              <small style="color:var(--muted);">${php(unit)} each</small>
+            </div>
+            <div class="qty-box">
+              <button onclick="updateQty(${item.id}, -1)">-</button>
+              <strong>${item.qty}</strong>
+              <button onclick="updateQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const totalCount = cart.reduce((s, i) => s + i.qty, 0);
+    const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+    const discount = tier === "premium" ? subtotal * 0.30 : 0;
+    const grand = subtotal - discount;
+    const cashback = grand * 0.02;
+
+    document.getElementById("sum-count").innerText = totalCount;
+    document.getElementById("sum-sub").innerText = php(subtotal);
+    document.getElementById("sum-total").innerText = php(grand);
+
+    if (totalCount > 0) {
+      document.getElementById("sum-disc-row").style.display = "flex";
+      document.getElementById("sum-disc").innerText = "-" + php(discount);
+        document.getElementById("cb-preview").style.display = "block";
+      document.getElementById("sum-cb").innerText = php(cashback);
+    } else {
+      document.getElementById("sum-disc-row").style.display = "none";
+      document.getElementById("cb-preview").style.display = "none";
+    }
+  }
+
+  // Checkout & E-Receipt
+  function checkoutOrder() {
+    if (cart.length === 0) return;
+
+    const fulfillment=getCheckoutDelivery();
+    if(fulfillment.method==="Delivery" && !fulfillment.address){
+      notify("Please enter your delivery address or choose Pick-up.");
+      return;
+    }
+    const paymentMethod=document.getElementById("payment-method").value;
+    if(!validateDemoPaymentFields()) return;
+    const ref = "TRT-" + Math.floor(100000 + Math.random() * 900000);
+    const nowStr = new Date().toLocaleString("en-PH");
+    const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+    const discount = tier === "premium" ? subtotal * 0.30 : 0;
+    const itemTotal = subtotal - discount;
+    const cashback = itemTotal * 0.02;
+    const finalPaid = itemTotal + fulfillment.fare;
+
+    // Prototype wallet credit: simulated 2% cashback for the selected payment option.
+    wallet += cashback;
+    saveWallet();
+    document.getElementById("wallet-pill").innerText = "Cashback Wallet: " + php(wallet);
+
+    const summaryText = cart.map(i => `${i.qty}x ${i.name}`).join(", ");
+    ordersLog.push({
+      ref,
+      customer: userName,
+      username: currentUsername,
+      tier: tier.toUpperCase(),
+      items: summaryText,
+      total: finalPaid,
+      subtotal: itemTotal,
+      fulfillment: fulfillment.method,
+      deliveryService: fulfillment.service,
+      address: fulfillment.address,
+      distance: fulfillment.distance,
+      deliveryFare: fulfillment.fare,
+      paymentMethod,
+      cashback,
+      status: "Order received",
+      time: nowStr
+    });
+    localStorage.setItem("tt_orders", JSON.stringify(ordersLog));
+    if (isAdmin) renderAdminTables();
+
+    document.getElementById("rec-ref").innerText = "REFERENCE: " + ref;
+    document.getElementById("rec-date").innerText = nowStr;
+    document.getElementById("rec-cust").innerText = "CUSTOMER: " + userName.toUpperCase();
+    document.getElementById("rec-tier").innerText = tier === "premium"
+      ? "TIER: PREMIUM VIP (30% OFF)"
+      : "TIER: BASIC PLAN";
+    const bankLabel=paymentMethod==="Bank Transfer"?(document.getElementById("payment-bank-name").value||"Bank"):"";
+    document.getElementById("rec-payment").innerText = "PAYMENT: " + paymentMethod + (bankLabel?" · "+bankLabel:"") + " · PAYMENT NOT VERIFIED";
+    updateReceiptProgress("Order received");
+    simulateOrderProgress(ref);
+
+    document.getElementById("rec-items").innerHTML = cart.map(i => `
+      <div class="r-line"><span>${i.qty}x ${escapeHTML(i.name)}</span><span>${php(i.price * i.qty)}</span></div>
+    `).join("");
+    document.getElementById("rec-sub").innerText = php(subtotal);
+    document.getElementById("rec-total").innerText = php(finalPaid);
+    const fulfillmentLine=fulfillment.method==="Delivery"
+      ? `<div class="r-line"><span>DELIVERY (${escapeHTML(fulfillment.service)})</span><span>${php(fulfillment.fare)}</span></div><div style="font-size:.75rem;margin-top:6px">TO: ${escapeHTML(fulfillment.address)} · Approx. ${fulfillment.distance.toFixed(1)} km (sample estimate)</div>`
+      : `<div class="r-line"><span>ORDER TYPE</span><span>STORE PICK-UP · FREE</span></div>`;
+    document.getElementById("rec-items").innerHTML += fulfillmentLine;
+    document.getElementById("rec-disc-line").style.display = discount>0 ? "flex" : "none";
+    document.getElementById("rec-disc").innerText = "-" + php(discount);
+    document.getElementById("rec-cb-line").style.display = "flex";
+    document.getElementById("rec-cb").innerText = php(cashback);
+    closeCheckoutModal();
+    document.getElementById("payment-account-name").value="";
+    document.getElementById("payment-account-number").value="";
+    document.getElementById("payment-bank-name").value="";
+    document.getElementById("receipt-modal").style.display = "flex";
+    renderMyOrders();
+    notify("Order request saved locally. Payment and fulfillment are not verified yet.");
+  }
+
+  const orderStatusSteps = [
+    {status:"Order received", title:"Order received!", message:"Your order has been received. Processing na po — please wait for the store to prepare it.", progress:18},
+    {status:"Preparing", title:"Your order is being prepared!", message:"The store is now preparing your items. We'll update the order status here.", progress:42},
+    {status:"Rider assigned", title:"A rider has been assigned!", message:"A delivery partner has been assigned to pick up your order.", progress:64},
+    {status:"On the way", title:"Your order is on the way!", message:"Your order is coming up po. Please keep your phone available.", progress:84},
+    {status:"Delivered", title:"Order delivered!", message:"Your order has been marked as delivered. Thank you for shopping with us!", progress:100},
+    {status:"Ready for pick-up", title:"Your order is ready for pick-up!", message:"Your items are ready. You may now collect your order from the store.", progress:82},
+    {status:"Picked up", title:"Order picked up!", message:"Your pick-up order is complete. Thank you for shopping with us!", progress:100}
+  ];
+  function updateReceiptProgress(status){
+    const info=orderStatusSteps.find(s=>s.status===status)||orderStatusSteps[0];
+    const title=document.getElementById("order-progress-title");
+    const msg=document.getElementById("order-progress-message");
+    const fill=document.getElementById("order-progress-fill");
+    const caption=document.getElementById("order-progress-caption");
+    if(title) title.textContent=info.title;
+    if(msg) msg.textContent=info.message;
+    if(fill) fill.style.width=info.progress+"%";
+    if(caption) caption.textContent="Current status: "+info.status+" · Demo status update";
+  }
+  function simulateOrderProgress(ref){
+    // This prototype simulates status changes locally; it is not connected to a real rider.
+    const order=ordersLog.find(o=>o.ref===ref);
+    if(!order) return;
+    const schedule=order.fulfillment==="Pick-up"
+      ? [["Preparing",4500],["Ready for pick-up",11000]]
+      : [["Preparing",4500],["Rider assigned",11000],["On the way",19000]];
+    schedule.forEach(([status,delay])=>setTimeout(()=>{
+      const currentOrder=ordersLog.find(o=>o.ref===ref);
+      if(!currentOrder || currentOrder.status==="Cancelled" || currentOrder.status==="Delivered" || currentOrder.status==="Picked up") return;
+      const current=orderStatusSteps.findIndex(s=>s.status===currentOrder.status);
+      const next=orderStatusSteps.findIndex(s=>s.status===status);
+      if(current<next){currentOrder.status=status;localStorage.setItem("tt_orders",JSON.stringify(ordersLog));}
+      if(document.getElementById("rec-ref")?.textContent.includes(ref)) updateReceiptProgress(currentOrder.status);
+      renderMyOrders();
+    },delay));
+  }
+
+  function renderMyOrders(){
+    const box=document.getElementById("my-orders-list");
+    if(!box) return;
+    if(isAdmin){box.innerHTML='<div class="empty-orders">Admin view: use the Admin Control Center to review all customer orders.</div>';return;}
+    const mine=ordersLog.filter(o=>(o.username && o.username===currentUsername) || (!o.username && o.customer===userName)).slice().reverse();
+    if(!mine.length){box.innerHTML='<div class="empty-orders">No orders yet. Your first order will appear here after checkout.</div>';return;}
+    box.innerHTML=mine.map(o=>{
+      const status=o.status||"Order received";
+      const progressMap={"Order received":15,"Preparing":40,"Rider assigned":62,"On the way":82,"Ready for pick-up":82,"Delivered":100,"Picked up":100,"Cancelled":0};
+      const progress=progressMap[status]??15;
+      const fulfillment=o.fulfillment||"Delivery";
+      const detail=fulfillment==="Pick-up"?"Store pick-up":`${o.deliveryService||"Delivery"} · ${o.address||"Address not saved"}`;
+      return `<article class="my-order-card">
+        <div class="my-order-top"><div><div class="my-order-ref">${escapeHTML(o.ref)}</div><div class="my-order-meta">${escapeHTML(o.time||"")}<br>${escapeHTML(detail)}</div></div><span class="order-status-chip">${escapeHTML(status)}</span></div>
+        <div class="my-order-meta" style="margin-top:9px">${escapeHTML(o.items||"")}</div>
+        <div class="my-order-progress"><span style="width:${progress}%"></span></div>
+        <div class="my-order-bottom"><strong>${php(o.total||0)}</strong><span>${escapeHTML(o.paymentMethod||"Payment not set")}</span></div>
+      </article>`;
+    }).join("");
+  }
+
+  function finishOrder() {
+    cart = [];
+    renderCart();
+    document.getElementById("receipt-modal").style.display = "none";
+    notify("Ready for next transaction.");
+  }
+
+  // Admin Functions
+  function toggleAdminPanel() {
+    const p = document.getElementById("admin-panel");
+    p.style.display = p.style.display === "none" ? "block" : "none";
+    renderAdminTables();
+  }
+
+  function switchAdminTab(tab, btn) {
+    document.querySelectorAll(".atab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("atab-menu").style.display = tab === "menu" ? "block" : "none";
+    document.getElementById("atab-orders").style.display = tab === "orders" ? "block" : "none";
+    document.getElementById("atab-visitors").style.display = tab === "visitors" ? "block" : "none";
+  }
+
+  function renderAdminTables() {
+    document.getElementById("ord-count").innerText = ordersLog.length;
+    document.getElementById("vis-count").innerText = visitorsLog.length;
+
+    const prodBody = document.getElementById("admin-prod-tbody");
+    prodBody.innerHTML = catalog.map(item => `
+      <tr>
+        <td><strong>${item.name}</strong></td>
+        <td>${item.category}</td>
+        <td>
+          <input type="number" value="${item.price}" min="1" step="0.01" style="width:90px; padding:4px;" onchange="adminEditPrice(${item.id}, this.value)">
+        </td>
+        <td>${item.hidden ? '<span style="color:#d97706; font-weight:700;">Hidden Draft</span>' : '<span style="color:#059669; font-weight:700;">Public</span>'}</td>
+        <td>
+          <button onclick="adminToggleHidden(${item.id})" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; background:#fff; font-size:0.78rem; font-weight:600;">
+            ${item.hidden ? "Publish Live" : "Set Hidden"}
+          </button>
+        </td>
+      </tr>
+    `).join("");
+
+    const ordBody = document.getElementById("admin-orders-tbody");
+    ordBody.innerHTML = ordersLog.length === 0
+      ? '<tr><td colspan="7" style="text-align:center; color:var(--muted);">No customer orders recorded yet.</td></tr>'
+      : ordersLog.slice().reverse().map(o => `
+        <tr>
+          <td><strong>${o.ref}</strong></td>
+          <td>${o.customer}</td>
+          <td>${o.tier}</td>
+          <td>${o.items}</td>
+          <td><strong>${php(o.total)}</strong></td>
+          <td><div><strong>${o.fulfillment||"Delivery"} · ${o.deliveryService||"—"}</strong><br><small>${escapeHTML(o.address||"No address saved")} · ${o.distance||0} km · ${php(o.deliveryFare||0)}<br>Payment: ${escapeHTML(o.paymentMethod||"—")}</small></div>
+            <select class="status-select" onchange="updateOrderStatus('${o.ref}',this.value)">
+              ${(o.fulfillment==="Pick-up"?["Order received","Preparing","Ready for pick-up","Picked up","Cancelled"]:["Order received","Preparing","Rider assigned","On the way","Delivered","Cancelled"]).map(s=>`<option ${((o.status||"Order received")===s)?"selected":""}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td>${o.time}</td>
+        </tr>
+      `).join("");
+
+    const visBody = document.getElementById("admin-visitors-tbody");
+    visBody.innerHTML = visitorsLog.slice().reverse().map(v => `
+      <tr>
+        <td><strong>${v.visitor}</strong></td>
+        <td>${v.status}</td>
+        <td>${v.time}</td>
+      </tr>
+    `).join("");
+  }
+
+  function updateOrderStatus(ref,status){
+    const order=ordersLog.find(o=>o.ref===ref);
+    if(!order)return;
+    order.status=status;localStorage.setItem("tt_orders",JSON.stringify(ordersLog));
+    if(document.getElementById("rec-ref")?.textContent.includes(ref)) updateReceiptProgress(status);
+    renderMyOrders();
+    notify("Order "+ref+" updated: "+status);
+  }
+
+  function adminEditPrice(id, newPrice) {
+    const val = parseFloat(newPrice);
+    if (isNaN(val) || val <= 0) return;
+    const item = catalog.find(p => p.id === id);
+    if (item) {
+      item.price = val;
+      localStorage.setItem("tt_catalog", JSON.stringify(catalog));
+      renderCatalog();
+      renderCart();
+      notify("Price updated for " + item.name);
+    }
+  }
+
+  function adminToggleHidden(id) {
+    const item = catalog.find(p => p.id === id);
+    if (item) {
+      item.hidden = !item.hidden;
+      localStorage.setItem("tt_catalog", JSON.stringify(catalog));
+      renderAdminTables();
+      renderCatalog();
+      notify(item.name + (item.hidden ? " is now hidden from regular users." : " is now live in storefront."));
+    }
+  }
+
+  function adminAddProduct(e) {
+    e.preventDefault();
+    const name = document.getElementById("new-name").value.trim();
+    const category = document.getElementById("new-cat").value;
+    const price = parseFloat(document.getElementById("new-price").value);
+    const hidden = document.getElementById("new-hidden").value === "true";
+
+    catalog.unshift({
+      id: Date.now(),
+      name,
+      category,
+      price,
+      code: "NEW",
+      hidden
+    });
+    localStorage.setItem("tt_catalog", JSON.stringify(catalog));
+    e.target.reset();
+    renderAdminTables();
+    renderCatalog();
+    notify("New product added to TARATIIINDAHAN.");
+  }
+</script>
+</body>
+</html>
